@@ -261,7 +261,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
      y la clave ni siquiera llegan a esta página. */
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwDVP0rIlyzmd8LmrDXeFLXrOLtSvqQbqqSwm7gOoIBqhIhlChOGV5ZlHGlG-RP2BoC/exec';
   var FOLDER   = '1f1lb-cA1Vx6t4jr9X3cNoOCvCkAatLW4';
-  var SNAP     = {"v":1,"cliente":"Ferretería Máxima","servicios":[{"id":"sis","nombre":"Sistema de Gestión","resumen":"Todo tu negocio, centralizado en un solo lugar. Una plataforma desarrollada a medida para administrar las operaciones diarias y mantener organizada toda la información de tu negocio.","subtitulo":"Módulos incluidos","estilo":"chips","items":["Mostrador","Ventas","Productos","Stock","Clientes","Reportes"],"cierre":"Desde un mismo sistema podés registrar ventas, controlar stock, consultar clientes y acceder a reportes de tu negocio.","incl":"Mostrador, Ventas, Productos, Stock, Clientes y Reportes, desarrollado a medida para tu negocio.","impl":100000,"mes":50000}],"comunidad":{"cm":{"id":"cm","nombre":"Community Management Básico","resumen":"Nos ocupamos de que tu Instagram esté siempre activo y cuidado, con la voz de tu negocio: cercana, clara y útil.","items":["1 publicación por semana en el perfil de Instagram (4 al mes): fotos o videos que quedan fijos en la cuenta","2 historias de Instagram por semana (8 al mes): publicaciones cortas que se ven durante 24 horas","Diseño de las imágenes y redacción de los textos","Calendario mensual de publicaciones: lo ven y lo aprueban antes de que salga","Resumen mensual de cómo les fue"],"nota":"No incluye publicidad paga en Instagram. Si más adelante la quieren, lo que se invierta en anuncios se paga aparte, directo a Instagram.","destacado":"Las fotos y videos de tus productos y de tu local los ponés vos. Si preferís no ocuparte de eso, Flor puede ir a sacarlos: sumá la Visita de Flor.","mes":250000},"cmv":{"id":"cmv","nombre":"Visita de Flor a tu local para sacar fotos","resumen":"Flor va a tu local y saca fotos de los productos, del equipo y del lugar.","items":["Fotos de los productos","Fotos del equipo de trabajo","Fotos del local"],"nota":"Se suma solo en los meses que la quieras. Se paga por cada visita, no es un monto mensual.","extra":50000}}}; /* copia para mostrar al instante; la demo nunca va acá */
+  var SNAP     = {"v":1,"cliente":"Ferretería Máxima","servicios":[{"id":"sis","nombre":"Sistema de Gestión","resumen":"Todo tu negocio, centralizado en un solo lugar. Una plataforma desarrollada a medida para administrar las operaciones diarias y mantener organizada toda la información de tu negocio.","subtitulo":"Módulos incluidos","estilo":"chips","items":["Mostrador","Ventas","Productos","Stock","Clientes","Reportes"],"cierre":"Desde un mismo sistema podés registrar ventas, controlar stock, consultar clientes y acceder a reportes de tu negocio.","incl":"Mostrador, Ventas, Productos, Stock, Clientes y Reportes, desarrollado a medida para tu negocio.","impl":100000,"mes":50000}],"comunidad":{"cm":{"id":"cm","nombre":"Community Management Básico","resumen":"Nos ocupamos de que tu Instagram esté siempre activo y cuidado, con la voz de tu negocio: cercana, clara y útil.","items":["1 publicación por semana en el perfil de Instagram (4 al mes): fotos o videos que quedan fijos en la cuenta","2 historias de Instagram por semana (8 al mes): publicaciones cortas que se ven durante 24 horas","Diseño de las imágenes y redacción de los textos","Calendario mensual de publicaciones: lo ven y lo aprueban antes de que salga","Resumen mensual de cómo les fue"],"nota":"No incluye publicidad paga en Instagram. Si más adelante la quieren, lo que se invierta en anuncios se paga aparte, directo a Instagram.","destacado":"Las fotos y videos de tus productos y de tu local los ponés vos. Si preferís no ocuparte de eso, podés sumar la sesión de fotos y videos.","mes":250000},"cmv":{"id":"cmv","nombre":"Sesión de fotos y videos en tu local","resumen":"Vamos a tu local y sacamos fotos y videos de tus productos, de tu equipo y del lugar, para que tu Instagram tenga material propio y cuidado.","items":[],"nota":"Se suma solo en los meses que quieras. Se paga por cada sesión, no es un monto mensual.","extra":50000}}}; /* copia para mostrar al instante; la demo nunca va acá */
   var NUMS = { fede: '5493425969853', flor: '5493424497718' };
   var cliente = document.getElementById('cliente').textContent;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -305,7 +305,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
               ' y me interesa la opción "' + p.nombre + '" (' + (p.impl ? fmt(p.impl) + ' de implementación + ' + fmt(p.mes) + ' por mes' : fmt(p.mes) + ' por mes, sin costo de implementación') + ').';
     if (COM && COM.cm && COMSEL.cm) {
       msg += ' Quiero sumar también ' + COM.cm.nombre + ' (' + fmt(COM.cm.mes) + ' por mes)';
-      if (COM.cmv && COMSEL.cmv) msg += ' y la visita de Flor para sacar fotos (' + fmt(COM.cmv.extra) + ' por cada visita)';
+      if (COM.cmv && COMSEL.cmv) msg += ' y la sesión de fotos y videos (' + fmt(COM.cmv.extra) + ' por cada sesión)';
       msg += '.';
     }
     msg += ' Quiero avanzar.';
@@ -340,8 +340,8 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
       var ln = function(cls, a, b2, strong){ var r = h('div', 't-line' + (cls ? ' ' + cls : '')); var x = h('span'); if (strong) x.appendChild(h('b', null, a)); else x.textContent = a; r.appendChild(x); r.appendChild(h('span', null, b2)); tc.appendChild(r); };
       ln('', p.nombre, (p.impl ? fmt(p.impl) + ' + ' : '') + fmt(p.mes) + '/mes', true);
       ln('', COM.cm.nombre, '+ ' + fmt(COM.cm.mes) + '/mes', true);
-      if (COM.cmv && COMSEL.cmv) ln('', COM.cmv.nombre, fmt(COM.cmv.extra) + ' por visita', true);
-      if (COM.cmv && COMSEL.cmv) ln('sub', 'La visita no está en el total mensual: se paga solo los meses en que la quieras.', '', false);
+      if (COM.cmv && COMSEL.cmv) ln('', COM.cmv.nombre, fmt(COM.cmv.extra) + ' por sesión', true);
+      if (COM.cmv && COMSEL.cmv) ln('sub', 'La sesión no está en el total mensual: se paga solo los meses en que la quieras.', '', false);
       tc.hidden = false;
     } else { tc.hidden = true; }
     updateWa();
@@ -357,7 +357,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
       var b = h('button', 'com-card'); b.type = 'button'; b.setAttribute('data-com', o.id);
       var top = h('div', 'com-top'); top.appendChild(h('span', 'com-box'));
       var tt = h('div'); tt.appendChild(h('span', 'com-name', o.nombre));
-      var pr = h('span', 'com-price', fmt(o.mes || o.extra)); pr.appendChild(h('small', null, o.mes ? ' por mes' : ' por cada visita'));
+      var pr = h('span', 'com-price', fmt(o.mes || o.extra)); pr.appendChild(h('small', null, o.mes ? ' por mes' : ' por cada sesión'));
       tt.appendChild(pr); top.appendChild(tt); b.appendChild(top);
       b.appendChild(h('p', 'com-nota', o.resumen));
       b.appendChild(h('span', 'com-ask', 'Tocá para sumarlo'));
