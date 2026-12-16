@@ -91,6 +91,14 @@ body .feature-list{max-width:none}
 .t-line b{font-weight:700}
 .t-line span:last-child{font-weight:600;white-space:nowrap}
 .t-line.sub{color:var(--ink-dim);font-size:.95rem}
+/* servicios con precio a la vista */
+.sol-precio{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin:.9rem 0 1.1rem;padding:1rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.sol-precio .pv{display:grid;gap:.15rem}
+.sol-precio .pv b{font-size:clamp(1.7rem,2.2vw,2.2rem);line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.sol-precio .pv span{font-size:.92rem;color:var(--ink-dim)}
+.sol-cierre{margin:2.2rem 0 0;display:grid;gap:1.1rem}
+.sol-nota{margin:0;font-size:1.08rem;line-height:1.55;color:var(--ink)}
+.sol-eco{margin:0;padding:1rem 1.2rem;border-radius:1rem;border:1.5px solid var(--blue);background:rgba(37,99,235,.08);font-size:1.02rem;line-height:1.5}
 /* cambio día/noche con revelado circular desde el botón (misma animación que HOGAR) */
 ::view-transition-old(root),::view-transition-new(root){ animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root){ z-index: 2; }
@@ -118,7 +126,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
     </a>
     <nav class="nav-links">
       <a href="#soluciones">Soluciones</a>
-      <a href="#inversion">Inversión</a>
+      <a href="#inversion" id="nav-inv">Inversión</a>
       <a href="#por-que">Por qué iNGENIA</a>
     </nav>
     <div class="nav-right">
@@ -143,8 +151,8 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
       <p class="hero-tag hero-anim hd2">Ordená tu negocio. Escalá tus ventas.</p>
       <p class="lede hero-anim hd2">Soluciones digitales para vender online y centralizar la gestión de tu empresa desde un mismo lugar.</p>
       <div class="cta-row hero-anim hd3">
-        <a class="btn btn-lg" href="#inversion">Ver la inversión</a>
-        <a class="btn btn-outline btn-lg" href="#soluciones">Ver qué incluye ↓</a>
+        <a class="btn btn-lg" id="hero-inv" href="#inversion">Ver la inversión</a>
+        <a class="btn btn-outline btn-lg" id="hero-sol" href="#soluciones">Ver qué incluye ↓</a>
       </div>
     </div>
     <div class="hero-visual">
@@ -176,6 +184,13 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
     </div>
     <p id="estado" role="status">Cargando tu presupuesto…</p>
     <div class="sol-grid" id="sol-grid" hidden></div>
+    <div class="sol-cierre reveal" id="sol-cierre" hidden>
+      <p class="sol-nota" id="sol-nota"></p>
+      <div class="cta-row">
+        <a class="btn btn-lg" data-wa="fede" href="https://wa.me/5493425969853">WhatsApp con Fede</a>
+        <a class="btn btn-lg btn-ig" data-wa="flor" href="https://wa.me/5493424497718">WhatsApp con Flor</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -403,6 +418,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
     if (s.etiqueta) hd.appendChild(h('span', 'chip-et', s.etiqueta));
     a.appendChild(hd);
     a.appendChild(h('h3', null, s.nombre));
+    if (s.precios && s.precios.length) { var pb = h('div', 'sol-precio'); s.precios.forEach(function(x){ var pv = h('div', 'pv'); pv.appendChild(h('b', null, x.v)); pv.appendChild(h('span', null, x.l)); pb.appendChild(pv); }); a.appendChild(pb); }
     a.appendChild(h('p', null, s.resumen));
     if (s.items && s.items.length) {
       a.appendChild(h('p', 'sub', s.subtitulo || 'Incluye'));
@@ -468,19 +484,44 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
     if (cfg.comunidad && cfg.comunidad.cm) {
       ['cm', 'cmv'].forEach(function(k){
         var o = cfg.comunidad[k]; if (!o) return;
-        extra.push({ id: k, nombre: o.nombre, resumen: o.resumen, etiqueta: 'Opcional', subtitulo: k === 'cm' ? 'Qué incluye' : 'Qué sacamos',
+        extra.push({ id: k, nombre: o.nombre, resumen: o.resumen, precios: k === 'cm' ? [{ v: fmt(o.mes), l: 'por mes' }] : [{ v: fmt(o.extra), l: 'por cada sesión (solo los meses que la quieras)' }], subtitulo: k === 'cm' ? 'Qué incluye' : 'Qué sacamos',
           items: o.items || [], destacado: o.destacado || '', cierre: o.nota || '', pie: k === 'cm' });
       });
     }
+    if (extra.length) {
+      sv = sv.map(function(s){ var c = Object.assign({}, s);
+        c.precios = s.impl ? [{ v: fmt(s.impl), l: 'implementación (pago único)' }, { v: fmt(s.mes), l: 'por mes' }] : [{ v: fmt(s.mes), l: 'por mes, sin costo de implementación' }];
+        return c; });
+    }
     var todas = sv.concat(extra);
     var grid = $('sol-grid'); grid.textContent = '';
-    todas.forEach(function(s, i){ var c = tarjeta(s, i); if (s.etiqueta === 'Opcional') c.classList.add('sol-opc'); grid.appendChild(c); });
+    todas.forEach(function(s, i){ grid.appendChild(tarjeta(s, i)); });
     if (todas.length === 1) grid.className = 'sol-grid uno';
     grid.hidden = false; $('estado').hidden = true;
-    $('sol-titulo').textContent = cfg.titulo || (extra.length ? 'Tu solución y servicios opcionales.' : NUMEROS[sv.length]) || (sv.length + ' soluciones. Un mismo ecosistema.');
+    $('sol-titulo').textContent = cfg.titulo || (extra.length ? 'Servicios y precios.' : NUMEROS[sv.length]) || (sv.length + ' soluciones. Un mismo ecosistema.');
     if (cfg.subt) $('sol-sub').textContent = cfg.subt;
-    else if (extra.length) $('sol-sub').textContent = 'Lo que armamos a medida para tu negocio, y servicios opcionales que podés sumar si querés.';
+    else if (extra.length) $('sol-sub').textContent = 'Cada servicio con su precio. Elegí los que quieras.';
     else if (sv.length === 1) $('sol-sub').textContent = 'Pensada a medida para tu negocio.';
+
+    if (extra.length) {
+      /* modo tarjetas: cada servicio muestra su precio y el cliente elige y suma. Sin selector ni total. */
+      $('inversion').hidden = true;
+      $('nav-inv').hidden = true; $('hero-inv').hidden = true; $('hero-sol').textContent = 'Ver servicios y precios ↓';
+      var nota = $('sol-nota'); nota.textContent = '';
+      nota.appendChild(document.createTextNode('Elegí los servicios que te interesen y escribinos: lo armamos juntos.'));
+      var oldE = document.querySelector('.sol-eco'); if (oldE) oldE.remove();
+      var eco0 = cfg.planes ? null : cfg.ecosistema;
+      if (eco0 && sv.length > 1) {
+        var pe = h('p', 'sol-eco'); pe.appendChild(h('b', null, 'Contratando ' + sv.map(function(s){ return s.nombre; }).join(' y ') + ' juntos: '));
+        pe.appendChild(document.createTextNode(fmt(eco0.impl) + ' de implementación + ' + fmt(eco0.mes) + ' por mes (20% menos que por separado). El descuento no incluye el Community Management.'));
+        nota.parentNode.insertBefore(pe, nota);
+      }
+      $('sol-cierre').hidden = false;
+      var msg0 = 'Hola! Vi el presupuesto de iNGENIA para ' + cliente + ' y quiero avanzar. Los servicios que me interesan son: ';
+      document.querySelectorAll('[data-wa]').forEach(function(a){ a.href = 'https://wa.me/' + NUMS[a.getAttribute('data-wa')] + '?text=' + encodeURIComponent(msg0); });
+      return;
+    }
+    $('nav-inv').hidden = false; $('hero-inv').hidden = false; $('sol-cierre').hidden = true;
 
     PLANES = {}; orden = [];
     var pg = $('plan-grid'); pg.textContent = '';
