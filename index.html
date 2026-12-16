@@ -48,6 +48,28 @@ window.__cfgP.catch(function(){});}catch(e){}})();</script>
 [hidden]{ display: none !important; }
 #estado{ margin: 2rem 0 0; text-align: center; color: var(--ink-dim); font-weight: 500; }
 #estado a{ margin-top: 1rem; }
+/* servicios opcionales (Community Management) */
+.com{margin:2.4rem 0 0}
+.com h3{font-size:1.35rem;margin:0 0 .4rem}
+.com-sub{color:var(--ink-dim);font-size:1.02rem;margin:0 0 1.1rem;max-width:44rem}
+.com-grid{display:grid;gap:1rem}
+@media (min-width:52rem){.com-grid.dos{grid-template-columns:1fr 1fr}}
+.com-card{display:flex;flex-direction:column;gap:.7rem;text-align:left;padding:1.35rem;border-radius:var(--radius-card);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:1.02rem;line-height:1.5;cursor:pointer;width:100%;transition:border-color .2s,box-shadow .2s,opacity .2s}
+.com-card[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.com-card[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
+.com-top{display:flex;align-items:flex-start;gap:.8rem}
+.com-box{flex:none;width:1.7rem;height:1.7rem;border-radius:.45rem;border:2px solid var(--border);display:grid;place-items:center;margin-top:.1rem}
+.com-card[aria-pressed="true"] .com-box{background:var(--blue);border-color:var(--blue)}
+.com-card[aria-pressed="true"] .com-box::after{content:"";width:.45rem;height:.8rem;border:solid #fff;border-width:0 .2rem .2rem 0;transform:rotate(45deg) translate(-1px,-1px)}
+.com-name{font-weight:700;font-size:1.15rem;line-height:1.3}
+.com-price{display:block;font-weight:700;color:var(--blue);font-size:1.15rem;margin-top:.2rem}
+.com-price small{font-weight:500;color:var(--ink-dim);font-size:.95rem}
+.com-card ul{margin:.1rem 0 0;padding-left:1.2rem;color:var(--ink-dim)}
+.com-card li{margin:.25rem 0}
+.com-nota{font-size:.95rem;color:var(--ink-dim);margin:0}
+.com-card[aria-pressed="true"] .com-ask{display:none}
+.com-ask{font-weight:700;color:var(--blue);font-size:.98rem}
+.com-aviso{margin:.9rem 0 0;font-size:.95rem;color:var(--ink-dim)}
 /* cambio día/noche con revelado circular desde el botón (misma animación que HOGAR) */
 ::view-transition-old(root),::view-transition-new(root){ animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root){ z-index: 2; }
@@ -145,6 +167,13 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
 
     <div class="plan-grid" id="plan-grid" role="group" aria-label="Elegí una opción"></div>
 
+    <div class="com reveal" id="com" hidden>
+      <h3>Servicios opcionales</h3>
+      <p class="com-sub">Si querés, podés sumar estos servicios al sistema. Tocá el que te interese para ver cómo cambia el total.</p>
+      <div class="com-grid" id="com-grid"></div>
+      <p class="com-aviso">El Community Management se paga por mes, aparte del sistema. No tiene el descuento del Ecosistema: se suma al total con su precio completo.</p>
+    </div>
+
     <div class="total glass reveal" aria-live="polite">
       <span class="total-label">Tu opción</span>
       <p class="total-name" id="t-name"></p>
@@ -154,6 +183,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
       </div>
       <p class="total-incl" id="t-incl"></p>
       <p class="saving" id="t-save" hidden></p>
+      <p class="total-incl" id="t-com" hidden></p>
     </div>
   </div>
 </section>
@@ -210,7 +240,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
      y la clave ni siquiera llegan a esta página. */
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwDVP0rIlyzmd8LmrDXeFLXrOLtSvqQbqqSwm7gOoIBqhIhlChOGV5ZlHGlG-RP2BoC/exec';
   var FOLDER   = '1f1lb-cA1Vx6t4jr9X3cNoOCvCkAatLW4';
-  var SNAP     = {"v":1,"cliente":"Ferretería Máxima","servicios":[{"id":"sis","nombre":"Sistema de Gestión","resumen":"Todo tu negocio, centralizado en un solo lugar. Una plataforma desarrollada a medida para administrar las operaciones diarias y mantener organizada toda la información de tu negocio.","subtitulo":"Módulos incluidos","estilo":"chips","items":["Mostrador","Ventas","Productos","Stock","Clientes","Reportes"],"cierre":"Desde un mismo sistema podés registrar ventas, controlar stock, consultar clientes y acceder a reportes de tu negocio.","incl":"Mostrador, Ventas, Productos, Stock, Clientes y Reportes, desarrollado a medida para tu negocio.","impl":100000,"mes":50000}]}; /* copia para mostrar al instante; la demo nunca va acá */
+  var SNAP     = {"v":1,"cliente":"Ferretería Máxima","servicios":[{"id":"sis","nombre":"Sistema de Gestión","resumen":"Todo tu negocio, centralizado en un solo lugar. Una plataforma desarrollada a medida para administrar las operaciones diarias y mantener organizada toda la información de tu negocio.","subtitulo":"Módulos incluidos","estilo":"chips","items":["Mostrador","Ventas","Productos","Stock","Clientes","Reportes"],"cierre":"Desde un mismo sistema podés registrar ventas, controlar stock, consultar clientes y acceder a reportes de tu negocio.","incl":"Mostrador, Ventas, Productos, Stock, Clientes y Reportes, desarrollado a medida para tu negocio.","impl":100000,"mes":50000}],"comunidad":{"cm":{"id":"cm","nombre":"Community Management Básico","resumen":"Nos ocupamos de que tu Instagram esté siempre activo y cuidado, con la voz de tu negocio: cercana, clara y útil.","items":["1 publicación por semana en el perfil de Instagram (4 al mes): fotos o videos que quedan fijos en la cuenta","2 historias de Instagram por semana (8 al mes): publicaciones cortas que se ven durante 24 horas","Diseño de las imágenes y redacción de los textos","Calendario mensual de publicaciones: lo ven y lo aprueban antes de que salga","Resumen mensual de cómo les fue"],"nota":"No incluye publicidad paga en Instagram. Si más adelante la quieren, lo que se invierta en anuncios se paga aparte, directo a Instagram. Las fotos y videos del local y de los productos los pone tu negocio, salvo que sumen la visita de Flor.","mes":250000},"cmv":{"id":"cmv","nombre":"Visita de Flor a tu local para sacar fotos","resumen":"Flor va a tu local y saca fotos de los productos, del equipo y del lugar.","items":[],"nota":"Se suma solo en los meses que la quieras. Se paga por cada visita, no es un monto mensual.","extra":50000}}}; /* copia para mostrar al instante; la demo nunca va acá */
   var NUMS = { fede: '5493425969853', flor: '5493424497718' };
   var cliente = document.getElementById('cliente').textContent;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -233,6 +263,8 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
   function esUrl(u){ return typeof u === 'string' && /^https?:\/\//i.test(u); }
 
   var PLANES = {}, orden = [], current = null, shown = { impl: 0, mes: 0 };
+  var COM = null, COMSEL = { cm: false, cmv: false };
+  function comMes(){ return (COM && COM.cm && COMSEL.cm) ? (COM.cm.mes || 0) : 0; }
 
   function tween(node, key, to){
     var from = shown[key];
@@ -249,7 +281,13 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
   function updateWa(){
     var p = PLANES[current];
     var msg = 'Hola! Vi el presupuesto de iNGENIA para ' + cliente +
-              ' y me interesa la opción "' + p.nombre + '" (' + (p.impl ? fmt(p.impl) + ' de implementación + ' + fmt(p.mes) + ' por mes' : fmt(p.mes) + ' por mes, sin costo de implementación') + '). Quiero avanzar.';
+              ' y me interesa la opción "' + p.nombre + '" (' + (p.impl ? fmt(p.impl) + ' de implementación + ' + fmt(p.mes) + ' por mes' : fmt(p.mes) + ' por mes, sin costo de implementación') + ').';
+    if (COM && COM.cm && COMSEL.cm) {
+      msg += ' Quiero sumar también ' + COM.cm.nombre + ' (' + fmt(COM.cm.mes) + ' por mes)';
+      if (COM.cmv && COMSEL.cmv) msg += ' y la visita de Flor para sacar fotos (' + fmt(COM.cmv.extra) + ' por cada visita)';
+      msg += '.';
+    }
+    msg += ' Quiero avanzar.';
     document.querySelectorAll('[data-wa]').forEach(function(a){
       a.href = 'https://wa.me/' + NUMS[a.getAttribute('data-wa')] + '?text=' + encodeURIComponent(msg);
     });
@@ -263,7 +301,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
     });
     $('t-name').textContent = p.nombre;
     tween($('t-impl'), 'impl', p.impl);
-    tween($('t-mes'), 'mes', p.mes);
+    tween($('t-mes'), 'mes', p.mes + comMes());
     var incl = $('t-incl'); incl.textContent = '';
     incl.appendChild(h('b', null, 'Incluye:')); incl.appendChild(document.createTextNode(' ' + p.incl));
     var s = $('t-save');
@@ -275,7 +313,56 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
       s.appendChild(document.createTextNode(' frente a contratar las soluciones por separado.'));
       s.hidden = false;
     } else { s.hidden = true; }
+    var tc = $('t-com');
+    if (COM && COM.cm && COMSEL.cm) {
+      tc.textContent = '';
+      tc.appendChild(h('b', null, 'Con Community Management:'));
+      tc.appendChild(document.createTextNode(' el total mensual suma ' + fmt(COM.cm.mes) + ' del Community Management Básico, sin descuento.'));
+      if (COM.cmv && COMSEL.cmv) {
+        tc.appendChild(document.createElement('br'));
+        tc.appendChild(h('b', null, 'Visita de Flor:'));
+        tc.appendChild(document.createTextNode(' ' + fmt(COM.cmv.extra) + ' por cada visita. No va en el total mensual: se paga solo los meses en que la quieras.'));
+      }
+      tc.hidden = false;
+    } else { tc.hidden = true; }
     updateWa();
+  }
+
+  function pintarCom(){
+    var box = $('com'), g = $('com-grid');
+    if (!COM || !COM.cm) { box.hidden = true; g.textContent = ''; return; }
+    g.textContent = '';
+    var lista = [COM.cm]; if (COM.cmv) lista.push(COM.cmv);
+    g.className = 'com-grid' + (lista.length > 1 ? ' dos' : '');
+    lista.forEach(function(o){
+      var b = h('button', 'com-card'); b.type = 'button'; b.setAttribute('data-com', o.id);
+      var top = h('div', 'com-top'); top.appendChild(h('span', 'com-box'));
+      var tt = h('div'); tt.appendChild(h('span', 'com-name', o.nombre));
+      var pr = h('span', 'com-price', fmt(o.mes || o.extra)); pr.appendChild(h('small', null, o.mes ? ' por mes' : ' por cada visita'));
+      tt.appendChild(pr); top.appendChild(tt); b.appendChild(top);
+      b.appendChild(h('p', 'com-nota', o.resumen));
+      if (o.items && o.items.length) { var ul = h('ul'); o.items.forEach(function(x){ ul.appendChild(h('li', null, x)); }); b.appendChild(ul); }
+      if (o.nota) b.appendChild(h('p', 'com-nota', o.nota));
+      b.appendChild(h('span', 'com-ask', 'Tocá para sumarlo'));
+      b.onclick = function(){
+        if (o.id === 'cmv' && !COMSEL.cm) return;
+        COMSEL[o.id] = !COMSEL[o.id];
+        if (o.id === 'cm' && !COMSEL.cm) COMSEL.cmv = false;
+        estadoCom(); select(current);
+      };
+      g.appendChild(b);
+    });
+    box.hidden = false; estadoCom();
+  }
+  function estadoCom(){
+    document.querySelectorAll('.com-card').forEach(function(b){
+      var id = b.getAttribute('data-com');
+      b.setAttribute('aria-pressed', COMSEL[id] ? 'true' : 'false');
+      var bloq = id === 'cmv' && !COMSEL.cm;
+      b.setAttribute('aria-disabled', bloq ? 'true' : 'false');
+      var ask = b.querySelector('.com-ask');
+      if (ask) ask.textContent = bloq ? 'Se puede sumar junto con el Community Management Básico' : 'Tocá para sumarlo';
+    });
   }
 
   function copiar(code, btn, msg){
@@ -392,6 +479,9 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
     $('inv-sub').textContent = cfg.invSub ? cfg.invSub : orden.length === 1 ? 'Esto es lo que incluye tu propuesta.' : PLANES.eco
       ? 'Tocá una opción para ver cuánto sería. La más completa es el Ecosistema, con todo junto.'
       : 'Tocá una opción para ver cuánto sería.';
+    COM = cfg.comunidad && cfg.comunidad.cm ? cfg.comunidad : null;
+    COMSEL.cm = !!(COM && COMSEL.cm); COMSEL.cmv = !!(COM && COM.cmv && COMSEL.cm && COMSEL.cmv);
+    pintarCom();
     $('inversion').hidden = false;
     shown = { impl: PLANES[orden[orden.length - 1]].impl, mes: PLANES[orden[orden.length - 1]].mes };
     select(orden[orden.length - 1]);
