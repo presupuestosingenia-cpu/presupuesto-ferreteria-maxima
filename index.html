@@ -240,7 +240,7 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
      y la clave ni siquiera llegan a esta página. */
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwDVP0rIlyzmd8LmrDXeFLXrOLtSvqQbqqSwm7gOoIBqhIhlChOGV5ZlHGlG-RP2BoC/exec';
   var FOLDER   = '1f1lb-cA1Vx6t4jr9X3cNoOCvCkAatLW4';
-  var SNAP     = {"v":1,"cliente":"Ferretería Máxima","servicios":[{"id":"sis","nombre":"Sistema de Gestión","resumen":"Todo tu negocio, centralizado en un solo lugar. Una plataforma desarrollada a medida para administrar las operaciones diarias y mantener organizada toda la información de tu negocio.","subtitulo":"Módulos incluidos","estilo":"chips","items":["Mostrador","Ventas","Productos","Stock","Clientes","Reportes"],"cierre":"Desde un mismo sistema podés registrar ventas, controlar stock, consultar clientes y acceder a reportes de tu negocio.","incl":"Mostrador, Ventas, Productos, Stock, Clientes y Reportes, desarrollado a medida para tu negocio.","impl":100000,"mes":50000}],"comunidad":{"cm":{"id":"cm","nombre":"Community Management Básico","resumen":"Nos ocupamos de que tu Instagram esté siempre activo y cuidado, con la voz de tu negocio: cercana, clara y útil.","items":["1 publicación por semana en el perfil de Instagram (4 al mes): fotos o videos que quedan fijos en la cuenta","2 historias de Instagram por semana (8 al mes): publicaciones cortas que se ven durante 24 horas","Diseño de las imágenes y redacción de los textos","Calendario mensual de publicaciones: lo ven y lo aprueban antes de que salga","Resumen mensual de cómo les fue"],"nota":"No incluye publicidad paga en Instagram. Si más adelante la quieren, lo que se invierta en anuncios se paga aparte, directo a Instagram. Las fotos y videos del local y de los productos los pone tu negocio, salvo que sumen la visita de Flor.","mes":250000},"cmv":{"id":"cmv","nombre":"Visita de Flor a tu local para sacar fotos","resumen":"Flor va a tu local y saca fotos de los productos, del equipo y del lugar.","items":[],"nota":"Se suma solo en los meses que la quieras. Se paga por cada visita, no es un monto mensual.","extra":50000}}}; /* copia para mostrar al instante; la demo nunca va acá */
+  var SNAP     = {"v":1,"cliente":"Ferretería Máxima","servicios":[{"id":"sis","nombre":"Sistema de Gestión","resumen":"Todo tu negocio, centralizado en un solo lugar. Una plataforma desarrollada a medida para administrar las operaciones diarias y mantener organizada toda la información de tu negocio.","subtitulo":"Módulos incluidos","estilo":"chips","items":["Mostrador","Ventas","Productos","Stock","Clientes","Reportes"],"cierre":"Desde un mismo sistema podés registrar ventas, controlar stock, consultar clientes y acceder a reportes de tu negocio.","incl":"Mostrador, Ventas, Productos, Stock, Clientes y Reportes, desarrollado a medida para tu negocio.","impl":100000,"mes":50000}],"comunidad":{"cm":{"id":"cm","nombre":"Community Management Básico","resumen":"Nos ocupamos de que tu Instagram esté siempre activo y cuidado, con la voz de tu negocio: cercana, clara y útil.","items":["1 publicación por semana en el perfil de Instagram (4 al mes): fotos o videos que quedan fijos en la cuenta","2 historias de Instagram por semana (8 al mes): publicaciones cortas que se ven durante 24 horas","Diseño de las imágenes y redacción de los textos","Calendario mensual de publicaciones: lo ven y lo aprueban antes de que salga","Resumen mensual de cómo les fue"],"nota":"No incluye publicidad paga en Instagram. Si más adelante la quieren, lo que se invierta en anuncios se paga aparte, directo a Instagram. Las fotos y videos del local y de los productos los pone tu negocio, salvo que sumen la visita de Flor.","mes":250000},"cmv":{"id":"cmv","nombre":"Visita de Flor a tu local para sacar fotos","resumen":"Flor va a tu local y saca fotos de los productos, del equipo y del lugar.","items":["Fotos de los productos","Fotos del equipo de trabajo","Fotos del local"],"nota":"Se suma solo en los meses que la quieras. Se paga por cada visita, no es un monto mensual.","extra":50000}}}; /* copia para mostrar al instante; la demo nunca va acá */
   var NUMS = { fede: '5493425969853', flor: '5493424497718' };
   var cliente = document.getElementById('cliente').textContent;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -445,12 +445,23 @@ html.theme-fade, html.theme-fade *{ transition: background-color .45s ease, bord
   function pintar(cfg){
     var sv = (cfg.servicios || []).filter(function(s){ return s && s.nombre; });
     if (!sv.length) throw new Error('sin servicios');
+    /* servicios opcionales (Community): también se describen como tarjetas, después de las del sistema */
+    var extra = [];
+    if (cfg.comunidad && cfg.comunidad.cm) {
+      ['cm', 'cmv'].forEach(function(k){
+        var o = cfg.comunidad[k]; if (!o) return;
+        extra.push({ id: k, nombre: o.nombre, resumen: o.resumen, etiqueta: 'Opcional', subtitulo: k === 'cm' ? 'Qué incluye' : 'Qué sacamos',
+          items: o.items || [], cierre: o.nota || '' });
+      });
+    }
+    var todas = sv.concat(extra);
     var grid = $('sol-grid'); grid.textContent = '';
-    sv.forEach(function(s, i){ grid.appendChild(tarjeta(s, i)); });
-    if (sv.length === 1) grid.className = 'sol-grid uno';
+    todas.forEach(function(s, i){ grid.appendChild(tarjeta(s, i)); });
+    if (todas.length === 1) grid.className = 'sol-grid uno';
     grid.hidden = false; $('estado').hidden = true;
-    $('sol-titulo').textContent = cfg.titulo || NUMEROS[sv.length] || (sv.length + ' soluciones. Un mismo ecosistema.');
+    $('sol-titulo').textContent = cfg.titulo || (extra.length ? 'Tu solución y servicios opcionales.' : NUMEROS[sv.length]) || (sv.length + ' soluciones. Un mismo ecosistema.');
     if (cfg.subt) $('sol-sub').textContent = cfg.subt;
+    else if (extra.length) $('sol-sub').textContent = 'Lo que armamos a medida para tu negocio, y servicios opcionales que podés sumar si querés.';
     else if (sv.length === 1) $('sol-sub').textContent = 'Pensada a medida para tu negocio.';
 
     PLANES = {}; orden = [];
